@@ -1,3 +1,4 @@
+import { DatabaseModule } from './shared/database.module.js';
 import { Module } from '@nestjs/common';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
@@ -9,7 +10,7 @@ import { QuestionsModule } from './questions/questions.module.js';
 import { ReviewsModule } from './reviews/reviews.module.js';
 
 @Module({
-  imports: [DoctorsModule, SpecialtiesModule, QuestionsModule, ReviewsModule],
+  imports: [DatabaseModule, DoctorsModule, SpecialtiesModule, QuestionsModule, ReviewsModule],
   controllers: [AppController],
   providers: [AppService],
 })

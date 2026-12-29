@@ -14,9 +14,21 @@ export class DoctorsController {
     @Query('sort') sort?: string,
     @Query('page') page?: string,
     @Query('limit') limit?: string,
+    @Query('minPrice') minPrice?: string,
+    @Query('maxPrice') maxPrice?: string,
+    @Query('minRating') minRating?: string,
+    @Query('maxWait') maxWait?: string,
   ) {
-    return this.doctorsService.getAllDoctors(search, specialty, sort, page, limit);
+    return this.doctorsService.getAllDoctors(search, specialty, sort, page, limit, minPrice, maxPrice, minRating, maxWait);
   }
+
+  @Get('specialty-stats')
+  @UseGuards(DemoGuard)
+  specialtyStats() { return this.doctorsService.specialtyStats(); }
+
+  @Post('recommendations')
+  @UseGuards(DemoGuard)
+  recommend(@Body() body: unknown) { return this.doctorsService.recommend(body); }
 
   @Get(':id')
   getDoctorById(@Param('id', ParseIntPipe) id: number) {

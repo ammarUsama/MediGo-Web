@@ -1,16 +1,18 @@
-import { ConflictException, Injectable, NotFoundException, OnModuleDestroy } from '@nestjs/common';
-import { Pool } from 'pg';
+import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { DatabaseService } from '../shared/database.service.js';
 import { readBody, readId, readText } from '../shared/validation.js';
 
 @Injectable()
-export class QuestionsService implements OnModuleDestroy {
-  private pool = new Pool({ connectionString: process.env.DATABASE_URL });
+export class QuestionsService {
+  constructor(private readonly pool: DatabaseService) {}
 
   async add(body: unknown) {
     let data = readBody(body, ['patientId', 'specialtyId', 'question']);
     let patientId = readId(data.patientId);
     let specialtyId = readId(data.specialtyId);
     let question = readText(data.question, 2000);
+    const specialty = await this.pool.query('SELECT id FROM "Specialty" WHERE id = $1', [specialtyId]);
+    if (!specialty.rowCount) throw new NotFoundException('Specialty not found');
     let result = await this.pool.query('INSERT INTO "Question" ("patientId", "specialtyId", question) VALUES ($1, $2, $3) RETURNING *', [patientId, specialtyId, question]);
     return result.rows[0];
   }
@@ -36,5 +38,5 @@ export class QuestionsService implements OnModuleDestroy {
     return result.rows[0];
   }
 
-  async onModuleDestroy() { await this.pool.end(); }
+
 }

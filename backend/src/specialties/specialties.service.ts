@@ -1,10 +1,10 @@
-import { ConflictException, Injectable, NotFoundException, OnModuleDestroy } from '@nestjs/common';
-import { Pool } from 'pg';
+import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { DatabaseService } from '../shared/database.service.js';
 import { readBody, readText, readId } from '../shared/validation.js';
 
 @Injectable()
-export class SpecialtiesService implements OnModuleDestroy {
-  private pool = new Pool({ connectionString: process.env.DATABASE_URL });
+export class SpecialtiesService {
+  constructor(private readonly pool: DatabaseService) {}
 
   async getAll() {
     let result = await this.pool.query('SELECT * FROM "Specialty" ORDER BY name');
@@ -44,5 +44,5 @@ export class SpecialtiesService implements OnModuleDestroy {
     return { message: 'Specialty deleted', id };
   }
 
-  async onModuleDestroy() { await this.pool.end(); }
+
 }

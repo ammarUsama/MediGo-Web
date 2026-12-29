@@ -23,3 +23,9 @@ export function readRating(value: unknown) {
   if (typeof value !== 'number' || !Number.isInteger(value) || value < 1 || value > 5) throw new BadRequestException('Rating must be an integer from 1 to 5');
   return value;
 }
+
+export function readNumber(value: unknown, min: number, max: number, query = false, integer = false) {
+  if (query && typeof value === 'string' && /^\d+(\.\d+)?$/.test(value)) value = Number(value);
+  if (typeof value !== 'number' || !Number.isFinite(value) || value < min || value > max || (integer && !Number.isInteger(value))) throw new BadRequestException('Invalid number');
+  return value;
+}

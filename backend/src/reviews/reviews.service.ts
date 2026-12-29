@@ -1,10 +1,10 @@
-import { Injectable, NotFoundException, OnModuleDestroy, BadRequestException } from '@nestjs/common';
-import { Pool } from 'pg';
+import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
+import { DatabaseService } from '../shared/database.service.js';
 import { readBody, readId, readText, readRating } from '../shared/validation.js';
 
 @Injectable()
-export class ReviewsService implements OnModuleDestroy {
-  private pool = new Pool({ connectionString: process.env.DATABASE_URL });
+export class ReviewsService {
+  constructor(private readonly pool: DatabaseService) {}
 
   async getAll(doctorId: number) {
     let id = readId(doctorId);
@@ -45,5 +45,5 @@ export class ReviewsService implements OnModuleDestroy {
     return { message: 'Review deleted', id };
   }
 
-  async onModuleDestroy() { await this.pool.end(); }
+
 }
