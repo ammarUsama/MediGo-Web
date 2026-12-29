@@ -1,0 +1,353 @@
+{
+  "info": {
+    "name": "MediGo V5 local tests",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "doctorId",
+      "value": "1"
+    },
+    {
+      "key": "specialtyId",
+      "value": "1"
+    },
+    {
+      "key": "questionId",
+      "value": "1"
+    },
+    {
+      "key": "reviewId",
+      "value": "1"
+    }
+  ],
+  "item": [
+    {
+      "name": "GET /doctors",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/doctors",
+        "header": []
+      }
+    },
+    {
+      "name": "GET /doctors?search=Demo&sort=name&page=1&limit=10",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/doctors?search=Demo&sort=name&page=1&limit=10",
+        "header": []
+      }
+    },
+    {
+      "name": "GET /doctors/{{doctorId}}",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/doctors/{{doctorId}}",
+        "header": []
+      }
+    },
+    {
+      "name": "POST /doctors",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/doctors",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Test Doctor\",\n  \"specialty\": \"Demo Cardiology\"\n}"
+        }
+      }
+    },
+    {
+      "name": "PATCH /doctors/{{doctorId}}",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/doctors/{{doctorId}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Updated Doctor\"\n}"
+        }
+      }
+    },
+    {
+      "name": "DELETE /doctors/{{doctorId}}",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/doctors/{{doctorId}}",
+        "header": []
+      }
+    },
+    {
+      "name": "GET /specialties",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/specialties",
+        "header": []
+      }
+    },
+    {
+      "name": "GET /specialties/{{specialtyId}}",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/specialties/{{specialtyId}}",
+        "header": []
+      }
+    },
+    {
+      "name": "POST /specialties",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/specialties",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Test Specialty\"\n}"
+        }
+      }
+    },
+    {
+      "name": "PATCH /specialties/{{specialtyId}}",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/specialties/{{specialtyId}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Updated Specialty\"\n}"
+        }
+      }
+    },
+    {
+      "name": "DELETE /specialties/{{specialtyId}}",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/specialties/{{specialtyId}}",
+        "header": []
+      }
+    },
+    {
+      "name": "POST /questions",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/questions",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"patientId\": 900002,\n  \"specialtyId\": 1,\n  \"question\": \"Synthetic question\"\n}"
+        }
+      }
+    },
+    {
+      "name": "GET /questions/patient/900002",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/questions/patient/900002",
+        "header": []
+      }
+    },
+    {
+      "name": "GET /questions/doctor/{{doctorId}}",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/questions/doctor/{{doctorId}}",
+        "header": []
+      }
+    },
+    {
+      "name": "PATCH /questions/{{questionId}}/answer",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/questions/{{questionId}}/answer",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"doctorId\": 1,\n  \"answer\": \"Synthetic answer\"\n}"
+        }
+      }
+    },
+    {
+      "name": "GET /doctors/{{doctorId}}/reviews",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/doctors/{{doctorId}}/reviews",
+        "header": []
+      }
+    },
+    {
+      "name": "POST /doctors/{{doctorId}}/reviews",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/doctors/{{doctorId}}/reviews",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"patientId\": 900002,\n  \"rating\": 5,\n  \"comment\": \"Synthetic review\"\n}"
+        }
+      }
+    },
+    {
+      "name": "PATCH /reviews/{{reviewId}}",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/reviews/{{reviewId}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"patientId\": 900002,\n  \"rating\": 4\n}"
+        }
+      }
+    },
+    {
+      "name": "DELETE /reviews/{{reviewId}}",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/reviews/{{reviewId}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"patientId\": 900002\n}"
+        }
+      }
+    },
+    {
+      "name": "Negative: GET /doctors/abc -> 400",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/doctors/abc",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status 400\", function () { pm.response.to.have.status(400); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Negative: GET /doctors?limit=101 -> 400",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/doctors?limit=101",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status 400\", function () { pm.response.to.have.status(400); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Negative: POST /doctors -> 400",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/doctors",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\": \"\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status 400\", function () { pm.response.to.have.status(400); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Negative: POST /doctors/{{doctorId}}/reviews -> 400",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/doctors/{{doctorId}}/reviews",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"patientId\": 900002, \"rating\": 6}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status 400\", function () { pm.response.to.have.status(400); });"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
