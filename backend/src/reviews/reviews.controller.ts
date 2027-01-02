@@ -1,13 +1,34 @@
-import { Body, Controller, Delete, Get, Param, ParseIntPipe, Patch, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, ParseIntPipe, Patch, Post, Req } from '@nestjs/common';
+import { Public } from '../auth/public.decorator.js';
+import { Roles } from '../auth/roles.decorator.js';
+import type { AuthRequest } from '../auth/auth.types.js';
 import { ReviewsService } from './reviews.service.js';
-import { DemoGuard } from '../shared/demo.guard.js';
 
 @Controller()
-@UseGuards(DemoGuard)
 export class ReviewsController {
   constructor(private readonly service: ReviewsService) {}
-  @Get('doctors/:id/reviews') getAll(@Param('id', ParseIntPipe) id: number) { return this.service.getAll(id); }
-  @Post('doctors/:id/reviews') add(@Param('id', ParseIntPipe) id: number, @Body() body: unknown) { return this.service.add(id, body); }
-  @Patch('reviews/:id') update(@Param('id', ParseIntPipe) id: number, @Body() body: unknown) { return this.service.update(id, body); }
-  @Delete('reviews/:id') remove(@Param('id', ParseIntPipe) id: number, @Body() body: unknown) { return this.service.remove(id, body); }
+
+  @Public()
+  @Get('doctors/:id/reviews')
+  getAll(@Param('id', ParseIntPipe) id: number, @Req() req: AuthRequest) {
+    return this.service.getAll(id, req.user?.id);
+  }
+
+  @Post('doctors/:id/reviews')
+  @Roles('PATIENT')
+  add(@Param('id', ParseIntPipe) id: number, @Req() req: AuthRequest, @Body() body: unknown) {
+    return this.service.add(id, req.user!.id, body);
+  }
+
+  @Patch('reviews/:id')
+  @Roles('PATIENT')
+  update(@Param('id', ParseIntPipe) id: number, @Req() req: AuthRequest, @Body() body: unknown) {
+    return this.service.update(id, req.user!.id, body);
+  }
+
+  @Delete('reviews/:id')
+  @Roles('PATIENT')
+  remove(@Param('id', ParseIntPipe) id: number, @Req() req: AuthRequest) {
+    return this.service.remove(id, req.user!.id);
+  }
 }

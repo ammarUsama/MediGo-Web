@@ -1,13 +1,29 @@
-import { Body, Controller, Delete, Get, Param, ParseIntPipe, Patch, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, ParseIntPipe, Patch, Post } from '@nestjs/common';
 import { SpecialtiesService } from './specialties.service.js';
-import { DemoGuard } from '../shared/demo.guard.js';
+import { Public } from '../auth/public.decorator.js';
+import { Roles } from '../auth/roles.decorator.js';
 
 @Controller('specialties')
 export class SpecialtiesController {
   constructor(private readonly service: SpecialtiesService) {}
-  @Get() getAll() { return this.service.getAll(); }
-  @Get(':id') getById(@Param('id', ParseIntPipe) id: number) { return this.service.getById(id); }
-  @Post() @UseGuards(DemoGuard) add(@Body() body: unknown) { return this.service.add(body); }
-  @Patch(':id') @UseGuards(DemoGuard) update(@Param('id', ParseIntPipe) id: number, @Body() body: unknown) { return this.service.update(id, body); }
-  @Delete(':id') @UseGuards(DemoGuard) remove(@Param('id', ParseIntPipe) id: number) { return this.service.remove(id); }
+
+  @Public()
+  @Get()
+  getAll() { return this.service.getAll(); }
+
+  @Public()
+  @Get(':id')
+  getById(@Param('id', ParseIntPipe) id: number) { return this.service.getById(id); }
+
+  @Post()
+  @Roles('ADMIN')
+  add(@Body() body: unknown) { return this.service.add(body); }
+
+  @Patch(':id')
+  @Roles('ADMIN')
+  update(@Param('id', ParseIntPipe) id: number, @Body() body: unknown) { return this.service.update(id, body); }
+
+  @Delete(':id')
+  @Roles('ADMIN')
+  remove(@Param('id', ParseIntPipe) id: number) { return this.service.remove(id); }
 }

@@ -6,27 +6,181 @@ capabilities {
 }
 
 model User {
-  id        Int                @id @default(autoincrement())
-  email     String             @unique
-  username  String?
-  name      String?
-  posts     Post[]
-  createdAt DateTime           @default(now()) @onCreate(now())
-  updatedAt temporal.UpdatedAt
+  id             Int             @id @default(autoincrement())
+  name           String
+  email          String          @unique
+  username       String?
+  passwordHash   String?
+  role           String          @default("PATIENT")
+  phone          String?         @unique
+  birthDate      DateTime?
+  gender         String?
+  isActive       Boolean         @default(true)
+  tokenVersion   Int             @default(0)
+  preferences    Json?
+  createdAt      DateTime        @default(now()) @onCreate(now())
+  updatedAt      temporal.UpdatedAt
+
+  sessions       UserSession[]
+  doctor         Doctor?
+  doctorRequests DoctorRequest[]
+  appointments   Appointment[]
 }
 
-model Post {
-  id        Int                @id @default(autoincrement())
-  title     String
-  content   String?
-  author    User               @relation(fields: [authorId], references: [id])
-  authorId  Int
-  createdAt DateTime           @default(now()) @onCreate(now())
-  updatedAt temporal.UpdatedAt
+model UserSession {
+  id               Int       @id @default(autoincrement())
+  userId           Int
+  user             User      @relation(fields: [userId], references: [id])
+  refreshTokenHash String
+  userAgent        String?
+  ipAddress        String?
+  expiresAt        DateTime
+  revokedAt        DateTime?
+  createdAt        DateTime  @default(now()) @onCreate(now())
+}
+
+model Specialty {
+  id        Int        @id @default(autoincrement())
+  name      String     @unique
+  doctors   Doctor[]
+  questions Question[]
 }
 
 model Doctor {
-  id        Int    @id @default(autoincrement())
-  name      String
-  specialty String
+  id                  Int           @id @default(autoincrement())
+  name                String
+  specialty           String
+  specialtyRef        Specialty     @relation(fields: [specialty], references: [name])
+  userId              Int?          @unique
+  user                User?         @relation(fields: [userId], references: [id])
+  displayName         String?
+  subSpecialty        String?
+  bio                 String?
+  price               Float?
+  priceHomeVisit      Float?
+  pricePhoneConsult   Float?
+  waitingMinutes      Int?
+  slotDurationMinutes Int           @default(30)
+  clinicName          String?
+  clinicCity          String?
+  clinicArea          String?
+  clinicStreet        String?
+  clinicLat           Float?
+  clinicLng           Float?
+  offersClinicVisit   Boolean       @default(true)
+  offersHomeVisit     Boolean       @default(false)
+  offersPhoneConsult  Boolean       @default(false)
+  bankPalestineNumber String?
+  jawwalPayNumber     String?
+  personalImage       String?
+  clinicImages        Json?
+  availableTimes      Json?
+
+  appointments        Appointment[]
+  reviews             Review[]
+  questions           Question[]
+}
+
+model DoctorRequest {
+  id                    Int       @id @default(autoincrement())
+  userId                Int
+  user                  User      @relation(fields: [userId], references: [id])
+  name                  String
+  specialty             String
+  nationalId            String?
+  birthDate             String?
+  gender                String?
+  university            String?
+  graduationYear        String?
+  licenseNo             String?
+  experienceYears       String?
+  currentWork           String?
+  personalPhoto         String?
+  nationalIdPhoto       String?
+  graduationCertificate String?
+  licensePhoto          String?
+  experienceCertificate String?
+  status                String    @default("PENDING")
+  rejectionReason       String?
+  createdAt             DateTime  @default(now()) @onCreate(now())
+  reviewedAt            DateTime?
+}
+
+model Appointment {
+  id                    Int          @id @default(autoincrement())
+  patientId             Int
+  patient               User         @relation(fields: [patientId], references: [id])
+  doctorId              Int
+  doctor                Doctor       @relation(fields: [doctorId], references: [id])
+  serviceType           String
+  scheduledAt           DateTime
+  durationMinutes       Int          @default(30)
+  status                String       @default("PENDING")
+  addressCity           String?
+  addressArea           String?
+  addressStreet         String?
+  addressBuilding       String?
+  addressFloor          String?
+  addressApartment      String?
+  addressLandmark       String?
+  callType              String?
+  symptoms              String?
+  patientAge            Int?
+  patientGender         String?
+  patientPhone          String?
+  paymentMethod         String?
+  paymentStatus         String       @default("UNPAID")
+  paymentAttachment     String?
+  paymentAttachmentType String?
+  paymentConfirmedAt    DateTime?
+  paymentConfirmedBy    Int?
+  createdAt             DateTime     @default(now()) @onCreate(now())
+
+  transaction           Transaction?
+  review                Review?
+}
+
+model Transaction {
+  id              Int         @id @default(autoincrement())
+  appointmentId   Int         @unique
+  appointment     Appointment @relation(fields: [appointmentId], references: [id])
+  consultationFee Float
+  platformFee     Float
+  total           Float
+  paymentMethod   String?
+  paymentStatus   String      @default("UNPAID")
+  confirmedAt     DateTime?
+  createdAt       DateTime    @default(now()) @onCreate(now())
+}
+
+model Question {
+  id          Int       @id @default(autoincrement())
+  patientId   Int
+  specialtyId Int
+  specialty   Specialty @relation(fields: [specialtyId], references: [id])
+  question    String
+  doctorId    Int?
+  doctor      Doctor?   @relation(fields: [doctorId], references: [id])
+  answer      String?
+  createdAt   DateTime  @default(now()) @onCreate(now())
+  answeredAt  DateTime?
+}
+
+model Review {
+  id            Int          @id @default(autoincrement())
+  doctorId      Int
+  doctor        Doctor       @relation(fields: [doctorId], references: [id])
+  patientId     Int
+  appointmentId Int?         @unique
+  appointment   Appointment? @relation(fields: [appointmentId], references: [id])
+  rating        Int
+  comment       String?
+  createdAt     DateTime     @default(now()) @onCreate(now())
+}
+
+model DoctorRecommendation {
+  id        Int      @id @default(autoincrement())
+  criteria  Json
+  results   Json
+  createdAt DateTime @default(now()) @onCreate(now())
 }
