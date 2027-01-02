@@ -1,13 +1,45 @@
-import { Body, Controller, Get, Param, ParseIntPipe, Patch, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Param, ParseIntPipe, Patch, Post, Req } from '@nestjs/common';
+import { Roles } from '../auth/roles.decorator.js';
+import type { AuthRequest } from '../auth/auth.types.js';
 import { QuestionsService } from './questions.service.js';
-import { DemoGuard } from '../shared/demo.guard.js';
 
 @Controller('questions')
-@UseGuards(DemoGuard)
 export class QuestionsController {
   constructor(private readonly service: QuestionsService) {}
-  @Post() add(@Body() body: unknown) { return this.service.add(body); }
-  @Get('patient/:id') getPatientQuestions(@Param('id', ParseIntPipe) id: number) { return this.service.getPatientQuestions(id); }
-  @Get('doctor/:id') getDoctorQuestions(@Param('id', ParseIntPipe) id: number) { return this.service.getDoctorQuestions(id); }
-  @Patch(':id/answer') answer(@Param('id', ParseIntPipe) id: number, @Body() body: unknown) { return this.service.answer(id, body); }
+
+  @Post()
+  @Roles('PATIENT')
+  add(@Req() req: AuthRequest, @Body() body: unknown) {
+    return this.service.add(req.user!.id, body);
+  }
+
+  @Get('me')
+  @Roles('PATIENT')
+  getMyQuestions(@Req() req: AuthRequest) {
+    return this.service.getPatientQuestions(req.user!.id, req.user!);
+  }
+
+  @Get('patient/:id')
+  @Roles('PATIENT', 'ADMIN')
+  getPatientQuestions(@Req() req: AuthRequest, @Param('id', ParseIntPipe) id: number) {
+    return this.service.getPatientQuestions(id, req.user!);
+  }
+
+  @Get('doctor/me')
+  @Roles('DOCTOR')
+  getMyDoctorQuestions(@Req() req: AuthRequest) {
+    return this.service.getDoctorQuestionsByUser(req.user!.id);
+  }
+
+  @Get('doctor/:id')
+  @Roles('DOCTOR', 'ADMIN')
+  getDoctorQuestions(@Req() req: AuthRequest, @Param('id', ParseIntPipe) id: number) {
+    return this.service.getDoctorQuestions(id, req.user!);
+  }
+
+  @Patch(':id/answer')
+  @Roles('DOCTOR')
+  answer(@Req() req: AuthRequest, @Param('id', ParseIntPipe) id: number, @Body() body: unknown) {
+    return this.service.answer(id, req.user!.id, body);
+  }
 }

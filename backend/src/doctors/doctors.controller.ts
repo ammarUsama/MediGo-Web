@@ -1,12 +1,13 @@
-import { Body, Controller, Delete, Get, Param, ParseIntPipe, Patch, Post, Query, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, ParseIntPipe, Patch, Post, Query } from '@nestjs/common';
 import { DoctorsService } from './doctors.service.js';
-
-import { DemoGuard } from '../shared/demo.guard.js';
+import { Public } from '../auth/public.decorator.js';
+import { Roles } from '../auth/roles.decorator.js';
 
 @Controller('doctors')
 export class DoctorsController {
   constructor(private readonly doctorsService: DoctorsService) {}
 
+  @Public()
   @Get()
   getAllDoctors(
     @Query('search') search?: string,
@@ -23,38 +24,39 @@ export class DoctorsController {
   }
 
   @Get('specialty-stats')
-  @UseGuards(DemoGuard)
+  @Roles('ADMIN')
   specialtyStats() { return this.doctorsService.specialtyStats(); }
 
   @Post('recommendations')
-  @UseGuards(DemoGuard)
+  @Roles('PATIENT', 'DOCTOR', 'ADMIN')
   recommend(@Body() body: unknown) { return this.doctorsService.recommend(body); }
 
+  @Public()
   @Get(':id')
   getDoctorById(@Param('id', ParseIntPipe) id: number) {
     return this.doctorsService.getDoctorById(id);
   }
 
   @Post()
-  @UseGuards(DemoGuard)
+  @Roles('ADMIN')
   addDoctor(@Body() body: unknown) {
     return this.doctorsService.addDoctor(body);
   }
 
   @Patch('bulk-specialty')
-  @UseGuards(DemoGuard)
+  @Roles('ADMIN')
   bulkSpecialty(@Body() body: unknown) {
     return this.doctorsService.bulkSpecialty(body);
   }
 
   @Patch(':id')
-  @UseGuards(DemoGuard)
+  @Roles('ADMIN')
   updateDoctor(@Param('id', ParseIntPipe) id: number, @Body() body: unknown) {
     return this.doctorsService.updateDoctor(id, body);
   }
 
   @Delete(':id')
-  @UseGuards(DemoGuard)
+  @Roles('ADMIN')
   deleteDoctor(@Param('id', ParseIntPipe) id: number) {
     return this.doctorsService.deleteDoctor(id);
   }
